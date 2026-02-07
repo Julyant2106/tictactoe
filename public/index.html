@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tic Tac Toe Online</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #f4f4f4;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 8px;
+      margin: 20px auto;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      font-size: 40px;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<h1>Tic Tac Toe Online</h1>
+<p id="info">Menunggu player...</p>
+
+<div class="board" id="board"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const boardEl = document.getElementById("board");
+  const info = document.getElementById("info");
+
+  let symbol = "";
+
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.onclick = () => socket.emit("move", i);
+    boardEl.appendChild(cell);
+  }
+
+  socket.on("symbol", (s) => {
+    symbol = s;
+    info.innerText = "Kamu: " + symbol;
+  });
+
+  socket.on("update", (board) => {
+    document.querySelectorAll(".cell").forEach((cell, i) => {
+      cell.innerText = board[i] || "";
+    });
+  });
+
+  socket.on("reset", () => {
+    document.querySelectorAll(".cell").forEach(c => c.innerText = "");
+    info.innerText = "Player keluar, game reset";
+  });
+
+  socket.on("full", () => {
+    info.innerText = "Room penuh 😢";
+  });
+</script>
+
+</body>
+</html>
